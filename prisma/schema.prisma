@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       String  @id @default(uuid()) @db.Uuid
+  username String?
+  email    String  @unique
+  password String
+  role     String? @default("User")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  results    GameResult[]
+  challenges DailyChallenge[]
+
+  @@map("users")
+}
+
+model GameResult {
+  id Int @id @default(autoincrement())
+
+  gameType   GameType
+  difficulty Difficulty?
+
+  score    Int
+  playedAt DateTime @default(now()) @map("played_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  userId String @map("user_id") @db.Uuid
+
+  @@map("game_results")
+}
+
+model DailyChallenge {
+  id Int @id @default(autoincrement())
+
+  reactionTest      Int
+  rapidFireNormal   Int
+  rapidFireHard     Int
+  precisionDrop     Int
+  spotTheDifference Int
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  userId String @map("user_id") @db.Uuid
+
+  @@map("daily_challenges")
+}
+
+enum GameType {
+  REACTION_TEST
+  RAPID_FIRE
+  PRECISION_DROP
+  SPOT_THE_DIFFERENCE
+}
+
+enum Difficulty {
+  NORMAL
+  HARD
+}
