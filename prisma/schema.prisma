@@ -48,6 +48,8 @@ model DailyChallenge {
   precisionDrop     Int
   spotTheDifference Int
 
+  isDone Boolean @default(false) @map("is_done")
+
   createdAt DateTime @default(now()) @map("created_at")
 
   user User @relation(fields: [userId], references: [id])

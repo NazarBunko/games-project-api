@@ -8,7 +8,7 @@ export class GamesService {
   constructor(private prisma: PrismaService) {}
 
   async create(createGameDto: CreateGameDto) {
-    return this.prisma.gameResult.create({
+    return this.prisma.client.gameResult.create({
       data: {
         gameType: createGameDto.game,
         score: createGameDto.score,
@@ -19,13 +19,13 @@ export class GamesService {
   }
 
   async findAll() {
-    return this.prisma.gameResult.findMany({
+    return this.prisma.client.gameResult.findMany({
       include: { user: true },
     });
   }
 
   async getGameStats(userId: string, gameType: GameType) {
-    const groups = await this.prisma.gameResult.groupBy({
+    const groups = await this.prisma.client.gameResult.groupBy({
       by: ['difficulty'],
       where: {
         userId,
@@ -38,7 +38,7 @@ export class GamesService {
     const result = {};
 
     for (const group of groups) {
-      const lastGame = await this.prisma.gameResult.findFirst({
+      const lastGame = await this.prisma.client.gameResult.findFirst({
         where: {
           userId,
           gameType,

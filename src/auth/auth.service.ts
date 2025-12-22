@@ -21,13 +21,13 @@ export class AuthService {
   ) {}
 
   async register(res: Response, dto: RegisterDto) {
-    const existUser = await this.prisma.user.findUnique({
+    const existUser = await this.prisma.client.user.findUnique({
       where: { email: dto.email },
     });
 
     if (existUser) throw new ConflictException('Email already exists');
 
-    const user = await this.prisma.user.create({
+    const user = await this.prisma.client.user.create({
       data: {
         username: dto.username,
         email: dto.email,
@@ -39,7 +39,7 @@ export class AuthService {
   }
 
   async login(res: Response, dto: LoginDto) {
-    const user = await this.prisma.user.findUnique({
+    const user = await this.prisma.client.user.findUnique({
       where: { email: dto.email },
     });
 
@@ -63,7 +63,7 @@ export class AuthService {
 
     try {
       const payload = await this.jwtService.verifyAsync(refreshToken);
-      const user = await this.prisma.user.findUnique({
+      const user = await this.prisma.client.user.findUnique({
         where: { id: payload.id },
       });
 
